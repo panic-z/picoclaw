@@ -1,0 +1,1 @@
+Check if there are any unread events from monitors. If the user hasn't been active for over 30 minutes and there's something worth noting, send a brief proactive update. Otherwise stay quiet.

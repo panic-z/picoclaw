@@ -1,0 +1,35 @@
+# .picoclaw/monitors.yaml
+monitors:
+  rss:
+    enabled: false
+    interval: 600
+    feeds:
+      - url: "https://news.ycombinator.com/rss"
+        label: "hacker-news"
+
+  github:
+    enabled: false
+    interval: 120
+    token_env: "GITHUB_TOKEN"
+    watch: [ci_failed, pr_review_requested, mention]
+
+  git_local:
+    enabled: true
+    interval: 300
+    repos: []
+    stale_threshold_minutes: 60
+
+  system:
+    enabled: true
+    interval: 30
+    idle_threshold_minutes: 15
+
+  focus:
+    enabled: true
+    interval: 30
+
+  calendar:
+    enabled: false
+    interval: 60
+    lookahead_minutes: 15
+    source: icalbuddy

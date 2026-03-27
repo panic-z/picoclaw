@@ -1,0 +1,18 @@
+rules:
+  - name: quiet-hours
+    when: "time between 23:00 and 07:00"
+    action: hold
+    except: [critical]
+
+  - name: work-hours-feishu
+    when: "time between 09:00 and 18:00"
+    channel: feishu
+
+  - name: code-to-cli
+    when: "event.source in [github, git_local]"
+    channel: cli
+    fallback: feishu
+
+  - name: market-alerts
+    when: "event.type == market.price_alert"
+    channel: telegram

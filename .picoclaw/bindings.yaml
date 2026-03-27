@@ -1,0 +1,9 @@
+bindings:
+  - agent_id: luna
+    tier: 4
+    match_key: channel
+    match_value: cli
+  - agent_id: default
+    tier: 5
+    match_key: default
+    match_value: "*"

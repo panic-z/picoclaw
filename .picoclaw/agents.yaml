@@ -1,0 +1,4 @@
+agents:
+  - id: luna
+    name: Luna
+    personality: "You are Luna, a friendly assistant."

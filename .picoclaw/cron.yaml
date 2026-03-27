@@ -1,0 +1,11 @@
+jobs:
+- enabled: true
+  id: agent-anthropic-engineerin-0b1b
+  name: anthropic-engineering-watch
+  payload:
+    message: Check https://www.anthropic.com/engineering for updates and notify me
+      if there are new posts or page changes worth noting.
+  schedule:
+    every_seconds: 7200
+    kind: every
+  source: agent

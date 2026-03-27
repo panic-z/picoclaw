@@ -1,0 +1,18 @@
+# Channel capabilities and routing metadata
+# Defaults are built-in — only override what you need
+
+channels:
+  cli:
+    enabled: true
+    urgency_ceiling: normal
+
+  feishu:
+    enabled: false   # enable when FEISHU_APP_ID is set
+    push_capable: true
+
+  telegram:
+    enabled: false   # enable when TELEGRAM_BOT_TOKEN is set
+    push_capable: true
+
+  websocket:
+    enabled: true

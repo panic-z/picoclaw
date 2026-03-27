@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PicoClaw Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --text: #e8e8f0;
+      --text-dim: #8888a0;
+      --accent:  #00d4aa;
+      --accent2: #ff6b6b;
+      --accent3: #ffd93d;
+      --accent4: #6c5ce7;
+      --accent5: #00b4d8;
+      --accent6: #fd79a8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .container { max-width: 1500px; margin: 0 auto; }
+    h1 {
+      font-size: 2.5rem; font-weight: 700; margin-bottom: 0.4rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent4));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .subtitle { color: var(--text-dim); font-size: 1.05rem; margin-bottom: 0.75rem; font-weight: 300; }
+    .badge-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .badge {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 0.25rem 0.75rem;
+      font-size: 0.78rem; font-family: 'JetBrains Mono', monospace;
+      color: var(--text-dim);
+    }
+    .badge.new { border-color: var(--accent); color: var(--accent); }
+    .section-header {
+      font-size: 1.3rem; font-weight: 600; margin: 2.5rem 0 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+      padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+    }
+    .section-header .pill {
+      font-size: 0.7rem; font-weight: 400; font-family: 'JetBrains Mono', monospace;
+      background: var(--surface2); padding: 0.2rem 0.5rem;
+      border-radius: 4px; color: var(--text-dim); border: 1px solid var(--border);
+    }
+    .diagram-container {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; overflow-x: auto;
+    }
+    .mermaid { display: flex; justify-content: center; }
+    .legend {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 0.75rem; margin-top: 1.5rem;
+    }
+    .legend-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.75rem 1rem;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .legend-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+    .legend-text strong { display: block; font-weight: 600; font-size: 0.88rem; }
+    .legend-text span { color: var(--text-dim); font-size: 0.75rem; }
+    .code-block {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.25rem 1.5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+      overflow-x: auto; line-height: 1.65;
+    }
+    .code-block .comment { color: #5a5a7a; }
+    .code-block .hl  { color: var(--accent); }
+    .code-block .hl2 { color: var(--accent3); }
+    .code-block .hl3 { color: var(--accent2); }
+    .code-block .hl4 { color: var(--accent4); }
+    .code-block .hl5 { color: var(--accent5); }
+    .code-block .hl6 { color: var(--accent6); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    .box-label {
+      font-size: 0.7rem; font-family: 'JetBrains Mono', monospace;
+      color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>PicoClaw Architecture</h1>
+  <p class="subtitle">Proactive AI Companion — Complete System Diagram · Phases 1–4</p>
+  <div class="badge-row">
+    <span class="badge">752 tests passing</span>
+    <span class="badge new">Phase 1 · EventBus + StandingOrders</span>
+    <span class="badge new">Phase 2 · World Awareness Monitors</span>
+    <span class="badge new">Phase 3 · Adaptive Intelligence</span>
+    <span class="badge new">Phase 4 · Smart Routing</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 1 — FULL SYSTEM OVERVIEW
+  ══════════════════════════════════════════════════════════ -->
+  <div class="section-header">🗺️ Full System Overview <span class="pill">flowchart</span></div>
+  <div class="diagram-container">
+    <pre class="mermaid">
+flowchart TB
+    subgraph Inbound["📡 Inbound Channels"]
+        CLI["CLI"]
+        Feishu["Feishu"]
+        WS["WebSocket"]
+        Webhook["WebhookServer\n/hooks/wake\n/hooks/agent"]
+        Telegram["Telegram\nlong-poll"]
+        Discord["Discord\nHTTP REST"]
+    end
+
+    subgraph ProactiveEngine["⚡ Phase 1 — Proactive Engine"]
+        EventBus["EventBus\npub/sub + drain()"]
+        Orders["StandingOrderManager\nevent + cron triggers"]
+        Webhook
+    end
+
+    subgraph WorldAwareness["🌍 Phase 2 — World Awareness"]
+        MonRunner["MonitorRunner\npolling lifecycle"]
+        RSS["RSSMonitor"]
+        GH["GitHubMonitor"]
+        Git["GitLocalMonitor"]
+        Sys["SystemMonitor\nmacOS"]
+        Focus["FocusMonitor\nmacOS"]
+        Cal["CalendarMonitor\nmacOS"]
+    end
+
+    subgraph Scheduling["⏰ Scheduling"]
+        HB["HeartbeatService\ntriage engine"]
+        Cron["CronService\ncron.yaml"]
+    end
+
+    subgraph Concurrency["🔄 Concurrency"]
+        CQ["CommandQueue\nlane dispatcher"]
+        LMain["LANE_MAIN"]
+        LCron["LANE_CRON"]
+        LHB["LANE_HEARTBEAT"]
+        LWebhook["LANE_WEBHOOK"]
+    end
+
+    subgraph Core["🧠 Core"]
+        Gateway["Gateway\nmessage hub"]
+        Router["Router"]
+        AgentMgr["AgentManager"]
+        Loop["AgentLoop"]
+        ResRunner["ResilienceRunner\n3-layer retry"]
+    end
+
+    subgraph AdaptiveIntel["🎯 Phase 3 — Adaptive Intelligence"]
+        PatternTracker["PatternTracker\nbehavior stats"]
+        Sentiment["SentimentSignal\nheuristic mood"]
+        Budget["NotificationBudget\nrate limiting"]
+        ToneEngine["AdaptiveToneEngine\nprompt injection"]
+        Consolidator["MemoryConsolidator\ndaily/weekly jobs"]
+    end
+
+    subgraph Intelligence["✨ Context Assembly"]
+        Bootstrap["BootstrapLoader"]
+        Memory["MemoryStore\ntiered TF-IDF\nworking/episodic/profile"]
+        Skills["SkillsManager"]
+        Prompt["PromptBuilder\n8 layers"]
+    end
+
+    subgraph SmartRouting["📬 Phase 4 — Smart Routing"]
+        ChanReg["ChannelRegistry\ncapabilities + limits"]
+        RuleEngine["RoutingRuleEngine\nrouting_rules.yaml"]
+        DelivRouter["DeliveryRouter\n5-step waterfall"]
+        Formatter["MessageFormatter\nper-channel format"]
+    end
+
+    subgraph Delivery["📦 Delivery"]
+        DQueue["DeliveryQueue\natomic writes"]
+        DRunner["DeliveryRunner\nbackground poll"]
+    end
+
+    subgraph Outbound["📤 Outbound Channels"]
+        CLIOut["CLI\nANSI"]
+        FeishuOut["Feishu\ncard"]
+        TGOut["Telegram\nMarkdownV2"]
+        DSOut["Discord\nembeds"]
+        WSOut["WebSocket\nJSON"]
+    end
+
+    subgraph Resilience["🛡️ Resilience"]
+        ProfileMgr["ProfileManager\nkey rotation"]
+        Classifier["classify_failure"]
+        Fallback["FallbackChain"]
+    end
+
+    subgraph Storage["💾 Storage"]
+        Sessions["SessionStore\n16-char IDs"]
+        MemFiles["memory/\nepisodic/ profile/"]
+        MonConfig["monitors.yaml"]
+        ChanConfig["channels.yaml"]
+        RulesConfig["routing_rules.yaml"]
+        DelivDir["delivery/*.json"]
+        PatternsFile["patterns.json"]
+    end
+
+    %% World Awareness → EventBus
+    RSS & GH & Git & Sys & Focus & Cal -->|"publish events"| EventBus
+    Webhook -->|"publish events"| EventBus
+    MonRunner --> RSS & GH & Git & Sys & Focus & Cal
+
+    %% EventBus → Orders → HB
+    EventBus -->|"drain()"| HB
+    Orders -->|"active orders"| HB
+    EventBus -.->|"trigger"| Orders
+
+    %% Scheduling → Concurrency
+    HB -->|"enqueue"| CQ
+    Cron -->|"enqueue"| CQ
+    Gateway -->|"enqueue"| CQ
+    Webhook -->|"enqueue"| CQ
+
+    CQ --> LMain & LCron & LHB & LWebhook
+
+    LMain & LCron & LWebhook -->|"route"| Router
+    LHB -->|"direct"| AgentMgr
+
+    %% Core
+    Router --> AgentMgr
+    AgentMgr --> ResRunner
+    ResRunner --> Loop
+    ResRunner --> ProfileMgr & Classifier & Fallback
+
+    %% Intelligence
+    Prompt --> AgentMgr
+    Bootstrap & Memory & Skills & ToneEngine --> Prompt
+    PatternTracker & Budget --> ToneEngine
+
+    %% Adaptive
+    Loop -.->|"record turn"| PatternTracker
+    Loop -.->|"score"| Sentiment
+    Consolidator -.->|"promote"| Memory
+
+    %% Channels flow in
+    CLI & Feishu & WS --> Gateway
+    Telegram & Discord --> Gateway
+
+    %% Output routing
+    Loop -->|"response"| DelivRouter
+    DelivRouter --> Formatter
+    DelivRouter --> ChanReg & RuleEngine
+    Formatter -->|"formatted"| DQueue
+
+    %% Delivery
+    DQueue -.->|"persist"| DelivDir
+    DRunner -->|"poll"| DQueue
+    DRunner -->|"deliver"| CLIOut & FeishuOut & TGOut & DSOut & WSOut
+
+    %% Storage reads
+    Loop -.-> Sessions
+    Memory -.-> MemFiles
+    PatternTracker -.-> PatternsFile
+    MonRunner -.-> MonConfig
+    ChanReg -.-> ChanConfig
+    RuleEngine -.-> RulesConfig
+
+    classDef inbound   fill:#00d4aa22,stroke:#00d4aa,color:#e8e8f0
+    classDef core      fill:#6c5ce722,stroke:#6c5ce7,color:#e8e8f0
+    classDef sched     fill:#ffd93d22,stroke:#ffd93d,color:#e8e8f0
+    classDef phase1    fill:#fd79a822,stroke:#fd79a8,color:#e8e8f0
+    classDef phase2    fill:#00cec922,stroke:#00cec9,color:#e8e8f0
+    classDef phase3    fill:#e1720522,stroke:#e17205,color:#e8e8f0
+    classDef phase4    fill:#a29bfe22,stroke:#a29bfe,color:#e8e8f0
+    classDef delivery  fill:#00b4d822,stroke:#00b4d8,color:#e8e8f0
+    classDef resilience fill:#9b59b622,stroke:#9b59b6,color:#e8e8f0
+    classDef concurrency fill:#e1705522,stroke:#e17055,color:#e8e8f0
+    classDef storage   fill:#44444422,stroke:#666,color:#aaa
+
+    class CLI,Feishu,WS,Telegram,Discord inbound
+    class CLIOut,FeishuOut,TGOut,DSOut,WSOut inbound
+    class Gateway,Router,AgentMgr,Loop core
+    class HB,Cron sched
+    class EventBus,Orders,Webhook phase1
+    class MonRunner,RSS,GH,Git,Sys,Focus,Cal phase2
+    class PatternTracker,Sentiment,Budget,ToneEngine,Consolidator phase3
+    class ChanReg,RuleEngine,DelivRouter,Formatter phase4
+    class DQueue,DRunner delivery
+    class ResRunner,ProfileMgr,Classifier,Fallback resilience
+    class CQ,LMain,LCron,LHB,LWebhook concurrency
+    class Sessions,MemFiles,MonConfig,ChanConfig,RulesConfig,DelivDir,PatternsFile storage
+    class Bootstrap,Memory,Skills,Prompt,AgentMgr core
+    </pre>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#00d4aa"></div><div class="legend-text"><strong>Channels</strong><span>I/O interfaces</span></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fd79a8"></div><div class="legend-text"><strong>Phase 1 · Proactive Engine</strong><span>EventBus + StandingOrders</span></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00cec9"></div><div class="legend-text"><strong>Phase 2 · World Awareness</strong><span>Feed monitors</span></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e17205"></div><div class="legend-text"><strong>Phase 3 · Adaptive Intel</strong><span>Tone + Budget + Memory</span></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#a29bfe"></div><div class="legend-text"><strong>Phase 4 · Smart Routing</strong><span>Channel waterfall</span></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#6c5ce7"></div><div class="legend-text"><strong>Core</strong><span>Agent + context assembly</span></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffd93d"></div><div class="legend-text"><strong>Scheduling</strong><span>Heartbeat + Cron</span></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e17055"></div><div class="legend-text"><strong>Concurrency</strong><span>Named lanes</span></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00b4d8"></div><div class="legend-text"><strong>Delivery</strong><span>Crash-safe queue</span></div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#9b59b6"></div><div class="legend-text"><strong>Resilience</strong><span>3-layer retry</span></div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 2 — PHASE 1: PROACTIVE ENGINE
+  ══════════════════════════════════════════════════════════ -->
+  <div class="section-header">⚡ Phase 1 — Proactive Engine <span class="pill">events · standing orders · webhooks</span></div>
+  <div class="diagram-container">
+    <pre class="mermaid">
+flowchart LR
+    subgraph Sources["Event Sources"]
+        Monitors["MonitorRunner\n(Phase 2)"]
+        Webhook["WebhookServer\nPOST /hooks/wake"]
+        AgentHook["POST /hooks/agent\n→ direct agent turn"]
+    end
+
+    subgraph Bus["EventBus  picoclaw/events/bus.py"]
+        Pub["publish(event)\nthread-safe"]
+        Sub["subscribe(type, cb)\nunsubscribe()"]
+        Drain["drain()\nclear + return list"]
+    end
+
+    subgraph Orders["StandingOrderManager  picoclaw/proactive/orders.py"]
+        EventOrders["event_orders\ntrigger: 'event_type'"]
+        CronOrders["cron_orders\ntrigger: 'cron'"]
+        WireEvent["wire_event_orders()\nsubscribe → immediate cb"]
+        WireCron["wire_cron_orders()\nregister CronService jobs"]
+    end
+
+    subgraph HBTriage["HeartbeatService  picoclaw/scheduling/heartbeat.py"]
+        Triage["_execute()\n1. drain EventBus\n2. get active orders\n3. build triage prompt\n4. enqueue LLM turn"]
+    end
+
+    Monitors -->|"publish(event)"| Pub
+    Webhook -->|"publish(event)"| Pub
+    Pub --> Sub
+    Drain -->|"events list"| Triage
+    WireEvent -->|"immediate cb → trigger()"| Triage
+    WireCron -->|"cron job → trigger()"| Triage
+    EventOrders --> WireEvent
+    CronOrders --> WireCron
+    AgentHook -->|"direct enqueue"| Triage
+
+    classDef bus fill:#fd79a822,stroke:#fd79a8,color:#e8e8f0
+    classDef source fill:#00d4aa22,stroke:#00d4aa,color:#e8e8f0
+    classDef sched fill:#ffd93d22,stroke:#ffd93d,color:#e8e8f0
+    class Pub,Sub,Drain bus
+    class Monitors,Webhook,AgentHook source
+    class Triage sched
+    </pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 3 — PHASE 2: WORLD AWARENESS
+  ══════════════════════════════════════════════════════════ -->
+  <div class="section-header">🌍 Phase 2 — World Awareness <span class="pill">monitors · feeds · polling</span></div>
+  <div class="diagram-container">
+    <pre class="mermaid">
+flowchart TB
+    subgraph Config["monitors.yaml  .picoclaw/"]
+        MC["MonitorConfig\nname, type, interval\nenabled, params"]
+    end
+
+    subgraph Runner["MonitorRunner  picoclaw/monitors/runner.py"]
+        Reg["register(monitor)\ndedup name check"]
+        Start["start()\nspawn poll thread per monitor"]
+        Loop["_run_monitor()\nsetup() → poll loop\nlast_poll_at stamped before poll\ndisabled → break"]
+        Stop["stop()\njoin threads with timeout warning"]
+    end
+
+    subgraph Monitors["Built-in Monitors  picoclaw/monitors/builtin/"]
+        RSS["RSSMonitor\nfeedparser\n_seen capped 1000"]
+        GH["GitHubMonitor\nGitHub API\nETag / 304 aware\n_seen capped 1000"]
+        GL["GitLocalMonitor\ngit log / diff\npath validation"]
+        SYS["SystemMonitor\nmacOS only\nbattery + idle"]
+        FOC["FocusMonitor\nmacOS only\napp focus events"]
+        CAL["CalendarMonitor\nmacOS icalBuddy\ndate-only args\ndedup by title+start"]
+    end
+
+    subgraph Base["FeedMonitor ABC  picoclaw/monitors/base.py"]
+        Setup["setup() → bool"]
+        Poll["poll() → list[Event]"]
+        Teardown["teardown()"]
+    end
+
+    MC -->|"load_monitor_config()"| Reg
+    Reg --> Start
+    Start --> Loop
+    Loop --> Setup & Poll & Teardown
+
+    RSS & GH & GL & SYS & FOC & CAL -.->|"implements"| Base
+    Poll -->|"publish events"| EventBus["EventBus"]
+
+    classDef monitor fill:#00cec922,stroke:#00cec9,color:#e8e8f0
+    classDef runner fill:#00b4d822,stroke:#00b4d8,color:#e8e8f0
+    class RSS,GH,GL,SYS,FOC,CAL monitor
+    class Reg,Start,Loop,Stop runner
+    </pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 4 — PHASE 3: ADAPTIVE INTELLIGENCE
+  ══════════════════════════════════════════════════════════ -->
+  <div class="section-header">🎯 Phase 3 — Adaptive Intelligence <span class="pill">memory tiers · tone · budget</span></div>
+  <div class="diagram-container">
+    <pre class="mermaid">
+flowchart LR
+    subgraph MemTier["Tiered Memory  picoclaw/memory/store.py"]
+        Working["working tier\nrecent context\nfast decay"]
+        Episodic["episodic tier\nauto-extracted turns\nmedium decay"]
+        Profile["profile tier\nPROFILE.md\nslow decay"]
+        AddEp["add_episodic()\nlocks + fsync"]
+        AddPr["add_profile()\nlocks + fsync + os.fsync()"]
+    end
+
+    subgraph Consolidator["MemoryConsolidator  picoclaw/memory/consolidation.py"]
+        Daily["daily_consolidation()\nworking → episodic\n.promoted_ids.json dedup"]
+        Weekly["weekly_consolidation()\nepisodic dedup LLM\nPROFILE.bak safety"]
+    end
+
+    subgraph Adaptive["picoclaw/adaptive/"]
+        PT["PatternTracker\npatterns.json\nthreading.Lock\nos.replace atomic save\nreceptivity · channel · style"]
+        SS["SentimentSignal\nheuristic -1..+1\nkeyword + length scoring"]
+        NB["NotificationBudget\ndaily budget\ncooldown\nignore penalty\ncategory quotas\nmidnight reset"]
+        ATE["AdaptiveToneEngine\nbuild_context_section()\nguarded try/except"]
+    end
+
+    subgraph PromptBuilder["PromptBuilder  picoclaw/core/prompt_builder.py"]
+        L1["Layer 1: SOUL.md"]
+        L2["Layer 2: Memory (top-k)"]
+        L3["Layer 3: Sessions"]
+        L4["Layer 4: Skills"]
+        L5["Layer 5–7: context"]
+        L8["Layer 8: Tone injection\nguarded"]
+    end
+
+    AgentLoop["AgentLoop"] -->|"record turn"| PT
+    AgentLoop -->|"score"| SS
+    SS -->|"mood score"| ATE
+    PT -->|"receptivity/style"| ATE
+    NB -->|"budget status"| ATE
+    ATE --> L8
+    L1 & L2 & L3 & L4 & L5 & L8 --> LLM["AgentManager"]
+
+    Daily -->|"promote"| Episodic
+    Weekly -->|"LLM dedupe"| Profile
+    Episodic & Profile & Working --> L2
+
+    classDef mem fill:#e1720522,stroke:#e17205,color:#e8e8f0
+    classDef adapt fill:#a29bfe22,stroke:#a29bfe,color:#e8e8f0
+    class Working,Episodic,Profile,AddEp,AddPr mem
+    class Daily,Weekly mem
+    class PT,SS,NB,ATE adapt
+    </pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 5 — PHASE 4: SMART ROUTING
+  ══════════════════════════════════════════════════════════ -->
+  <div class="section-header">📬 Phase 4 — Multi-Channel Smart Routing <span class="pill">waterfall · rules · formatting</span></div>
+  <div class="diagram-container">
+    <pre class="mermaid">
+flowchart TB
+    Response["AgentLoop response"]
+
+    subgraph Router["DeliveryRouter  picoclaw/delivery/router.py"]
+        S1["Step 1: User explicit channel"]
+        S2["Step 2: routing_rules.yaml match"]
+        S3["Step 3: Pattern-preferred channel"]
+        S4["Step 4: Context-aware (urgency/budget)"]
+        S5["Step 5: Default channel fallback"]
+    end
+
+    subgraph Rules["RoutingRuleEngine  picoclaw/delivery/rules.py"]
+        RE["parse routing_rules.yaml\nexpression evaluator\n_parse_hhmm() → RoutingRuleError\ntime/day/urgency/category guards"]
+    end
+
+    subgraph Registry["ChannelRegistry  picoclaw/channels/registry.py"]
+        CR["channels.yaml\ncapabilities\nurgency_ceiling\navailability flag"]
+    end
+
+    subgraph Formatter["MessageFormatter  picoclaw/delivery/formatter.py"]
+        FCLI["CLI → ANSI color"]
+        FFS["Feishu → card JSON"]
+        FTG["Telegram → MarkdownV2"]
+        FDS["Discord → embed JSON"]
+        FWS["WebSocket → JSON envelope"]
+    end
+
+    subgraph Channels["Channel Adapters"]
+        ChanCLI["CLIChannel"]
+        ChanFS["FeishuChannel"]
+        ChanTG["TelegramChannel\nlong-poll + backoff\nretry_after 429"]
+        ChanDS["DiscordChannel\nHTTP REST\n200/204 accepted"]
+        ChanWS["WebSocketChannel"]
+    end
+
+    Response --> S1 --> S2 --> S3 --> S4 --> S5
+    S2 -.-> RE
+    S3 -.-> Registry2["PatternTracker"]
+    S4 -.-> CR
+    S5 --> Formatter
+    FCLI --> ChanCLI
+    FFS --> ChanFS
+    FTG --> ChanTG
+    FDS --> ChanDS
+    FWS --> ChanWS
+    CR -.->|"capability check"| Formatter
+
+    classDef phase4 fill:#a29bfe22,stroke:#a29bfe,color:#e8e8f0
+    classDef chan fill:#00d4aa22,stroke:#00d4aa,color:#e8e8f0
+    class S1,S2,S3,S4,S5 phase4
+    class RE,CR,Formatter,FCLI,FFS,FTG,FDS,FWS phase4
+    class ChanCLI,ChanFS,ChanTG,ChanDS,ChanWS chan
+    </pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 6 — CONCURRENCY LANES
+  ══════════════════════════════════════════════════════════ -->
+  <div class="section-header">🔄 Concurrency Lanes <span class="pill">named lanes · skip-when-busy</span></div>
+  <div class="code-block">
+<span class="comment"># CommandQueue — lane dispatcher  (picoclaw/concurrency/queue.py)</span>
+
+<span class="hl">LANE_MAIN</span>      user messages         max_conc=1   always queued
+<span class="hl2">LANE_CRON</span>      scheduled cron jobs   max_conc=1   skip-when-busy
+<span class="hl2">LANE_HEARTBEAT</span> proactive triage      max_conc=1   skip-when-busy
+<span class="hl3">LANE_WEBHOOK</span>   webhook-triggered     max_conc=1   queued
+
+<span class="comment"># Skip-when-busy pattern (Heartbeat & Cron)</span>
+lane = command_queue.get_or_create_lane(LANE_HEARTBEAT)
+if lane.stats()["active"] > 0:
+    return  <span class="comment"># skip — don't pile up</span>
+command_queue.enqueue(LANE_HEARTBEAT, do_work)
+
+<span class="comment"># LaneQueue internals</span>
+enqueue(fn) → Future   deque append → _pump() → daemon thread
+_task_done(gen)        decrement active; if gen==current → _pump()
+reset_all()            increment all generations → stale tasks skipped
+
+<span class="comment"># Observability commands</span>
+<span class="hl">/lanes</span>                      all lane stats (active/queued/max/gen)
+<span class="hl">/queue &lt;lane&gt;</span>               specific lane
+<span class="hl">/reset</span>                      bump all generations
+<span class="hl">/concurrency &lt;lane&gt; &lt;max&gt;</span>  adjust live
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 7 — MESSAGE FLOWS
+  ══════════════════════════════════════════════════════════ -->
+  <div class="section-header">🔀 Key Message Flows <span class="pill">end-to-end paths</span></div>
+  <div class="two-col">
+    <div>
+      <div class="box-label">User message (LANE_MAIN)</div>
+      <div class="code-block">
+CLI/Feishu/WS/Telegram/Discord
+  → Gateway.submit()
+  → <span class="hl">CommandQueue.enqueue(LANE_MAIN)</span> → Future
+  → LaneQueue._pump() → Thread
+  → Router → AgentManager
+  → ResilienceRunner → AgentLoop → LLM
+  → response
+  → DeliveryRouter (Phase 4 waterfall)
+  → MessageFormatter
+  → DeliveryQueue.enqueue()
+  → delivery/*.json  (crash-safe)
+  → DeliveryRunner (1s poll)
+  → channel.send()  → output
+      </div>
+    </div>
+    <div>
+      <div class="box-label">Proactive heartbeat (LANE_HEARTBEAT)</div>
+      <div class="code-block">
+MonitorRunner polls feeds every N seconds
+  → FeedMonitor.poll() → Event list
+  → EventBus.publish(event)
+
+HeartbeatService._execute() (tick)
+  → EventBus.drain()  ← events
+  → StandingOrderManager.get_active()
+  → build triage prompt
+  → if LANE_HEARTBEAT busy → skip
+  → <span class="hl2">CommandQueue.enqueue(LANE_HEARTBEAT)</span>
+  → AgentManager (prompt includes events)
+  → response → NotificationBudget check
+  → DeliveryRouter → channel.send()
+
+WebhookServer POST /hooks/wake
+  → EventBus.publish(event)
+  → triggers immediate StandingOrder cb
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="box-label">Delivery queue (crash-safe)</div>
+      <div class="code-block">
+DeliveryQueue.enqueue(channel, to, text)
+  → write .tmp.{pid}.{id}.json
+  → fsync()
+  → os.replace()  (atomic)
+
+DeliveryRunner (background thread, 1s)
+  → load_pending() scan *.json skip .tmp.*
+  → _deliver() attempt channel.send()
+     ✓ success → ack(id) delete file
+     ✗ fail    → fail(id) increment retry
+                 backoff: 5s/25s/120s/600s
+                 after 5 retries → failed/
+     ✗ channel not found → failed/ immediately
+  → _cleanup_orphans() .tmp &gt; 30s old
+
+chunk_message(text, max_len)
+  1. return if fits
+  2. split at paragraph \\n\\n
+  3. never split inside ``` fences
+  4. fallback: line breaks → hard cut
+      </div>
+    </div>
+    <div>
+      <div class="box-label">Memory consolidation (daily/weekly)</div>
+      <div class="code-block">
+CronService (daily job)
+  → MemoryConsolidator.daily_consolidation()
+  → find working-tier entries &gt; 24h
+  → load .promoted_ids.json  (dedup)
+  → LLM extract key facts
+  → add_episodic() with new ID
+  → save .promoted_ids.json  (atomic)
+
+CronService (weekly job)
+  → MemoryConsolidator.weekly_consolidation()
+  → gather all episodic memories
+  → LLM deduplicate + summarise
+  → validate output non-empty
+  → write PROFILE.bak  (safety copy)
+  → overwrite PROFILE.md  (atomic)
+
+MemoryStore.add(tier=...)
+  "working"  → direct add()
+  "episodic" → add_episodic()  (fsync)
+  "profile"  → add_profile()  (fsync)
+  top_k TF-IDF retrieval across all tiers
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 8 — RESILIENCE
+  ══════════════════════════════════════════════════════════ -->
+  <div class="section-header">🛡️ Resilience System <span class="pill">3-layer retry</span></div>
+  <div class="code-block">
+<span class="comment"># Layer 1 — Profile Rotation  (picoclaw/resilience/)</span>
+ProfileManager.select_profile(provider)  → first profile not on cooldown
+On failure: mark_failure(profile, reason, cooldown_s)
+  rate_limit: 120s  │  auth: 300s  │  timeout: 60s  │  billing: 300s
+
+<span class="comment"># Layer 2 — Overflow Recovery</span>
+On "context length exceeded":
+  Attempt 1: _truncate_tool_results()  tool results &gt;5000 → keep 2000 + [...]
+  Attempt 2: _compact_history()        summarise oldest 50%, keep recent 20%
+  Attempt 3: _compact_history()        more aggressive
+
+<span class="comment"># Layer 3 — Model Fallback</span>
+If all profiles exhausted → try fallback chain
+  gpt-4o → gpt-4o-mini
+  claude-sonnet-4 → claude-3-haiku
+  override: PICOCLAW_FALLBACK_MODELS=model1,model2
+
+<span class="comment"># classify_failure  exception.message → FailoverReason</span>
+"rate"|"429" → rate_limit  │  "auth"|"401" → auth
+"timeout"    → timeout     │  "billing"|"402" → billing
+"context"|"token" → overflow  │  other → unknown
+
+<span class="comment"># Observability</span>
+<span class="hl">/resilience</span>           stats  │  <span class="hl">/resilience cooldowns</span>  profile status
+<span class="hl">/resilience fallback</span>  chain  │  <span class="hl">/simulate-failure &lt;type&gt;</span>  test
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FOOTER SCRIPT
+  ══════════════════════════════════════════════════════════ -->
+  <div style="margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border);
+              color:var(--text-dim); font-size:0.8rem; font-family:'JetBrains Mono',monospace;">
+    picoclaw · updated 2026-03-26 · 4 phases · 752 tests
+  </div>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#6c5ce7',
+      primaryTextColor: '#e8e8f0',
+      primaryBorderColor: '#6c5ce7',
+      lineColor: '#4a4a6a',
+      secondaryColor: '#1a1a24',
+      tertiaryColor: '#12121a',
+      background: '#0a0a0f',
+      mainBkg: '#12121a',
+      nodeBorder: '#4a4a6a',
+      clusterBkg: '#1a1a24',
+      clusterBorder: '#2a2a3a',
+      titleColor: '#e8e8f0',
+      edgeLabelBackground: '#12121a'
+    },
+    flowchart: { curve: 'basis', padding: 20 }
+  });
+</script>
+</body>
+</html>
